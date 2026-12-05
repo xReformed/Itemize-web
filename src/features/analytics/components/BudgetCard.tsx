@@ -1,0 +1,78 @@
+import { Camera, Eye, EyeOff, Sparkles, Upload, Wallet, Zap } from 'lucide-react'
+import { useState } from 'react'
+import { Link } from 'react-router'
+import {
+  CardHeading,
+  CardMenuButton,
+  DashboardCard,
+} from '@/components/DashboardCard'
+import { Button, buttonVariants } from '@/components/ui/button'
+import { CardContent } from '@/components/ui/card'
+import { cn } from '@/lib/utils'
+import type { BudgetSummary } from '@/types/analytics'
+import { formatCurrency, formatPercent } from '@/utils/format'
+
+export function BudgetCard({ budget }: { budget: BudgetSummary }) {
+  const [hidden, setHidden] = useState(false)
+  const remaining = budget.budget - budget.spent
+  const usedRatio = budget.spent / budget.budget
+
+  return (
+    <DashboardCard className="glow-budget">
+      <CardHeading
+        icon={Wallet}
+        title="Budget Left"
+        action={<CardMenuButton />}
+      />
+      <CardContent className="flex flex-col gap-4">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-1.5">
+            <p className="text-3xl font-semibold tracking-tight">
+              {hidden ? '$•••••' : formatCurrency(remaining)}
+            </p>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              className="text-muted-foreground"
+              aria-label={hidden ? 'Show amount' : 'Hide amount'}
+              onClick={() => setHidden((h) => !h)}
+            >
+              {hidden ? <EyeOff /> : <Eye />}
+            </Button>
+          </div>
+          <p className="flex items-center gap-1.5 text-sm">
+            <Sparkles className="size-4 text-muted-foreground" aria-hidden />
+            <span className="font-semibold">{budget.itemsItemized}</span>
+            <span className="text-muted-foreground">items</span>
+          </p>
+        </div>
+
+        <p className="inline-flex w-fit items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-xs text-foreground/90">
+          <Zap className="size-3.5" aria-hidden />
+          {formatPercent(usedRatio)} of your{' '}
+          {formatCurrency(budget.budget, { whole: true })} budget used
+        </p>
+
+        <div className="grid grid-cols-2 gap-2">
+          <Link
+            to="/scan"
+            className={cn(buttonVariants({ size: 'lg' }), 'h-10 rounded-xl')}
+          >
+            <Camera />
+            Scan Receipt
+          </Link>
+          <Link
+            to="/scan"
+            className={cn(
+              buttonVariants({ variant: 'outline', size: 'lg' }),
+              'h-10 rounded-xl',
+            )}
+          >
+            <Upload />
+            Upload
+          </Link>
+        </div>
+      </CardContent>
+    </DashboardCard>
+  )
+}
