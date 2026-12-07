@@ -1,4 +1,5 @@
 import { Outlet } from 'react-router'
+import { Toaster } from 'sonner'
 import { Sidebar } from './Sidebar'
 
 export function AppShell() {
@@ -10,6 +11,18 @@ export function AppShell() {
           <Outlet />
         </div>
       </main>
+      <Toaster
+        theme="dark"
+        position="bottom-right"
+        toastOptions={{
+          style: {
+            background: 'var(--popover)',
+            color: 'var(--popover-foreground)',
+            border: '1px solid var(--border)',
+            borderRadius: '0.875rem',
+          },
+        }}
+      />
     </div>
   )
 }

@@ -10,7 +10,7 @@ import { Button, buttonVariants } from '@/components/ui/button'
 import { CardContent } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
 import type { BudgetSummary } from '@/types/analytics'
-import { formatCurrency, formatPercent } from '@/utils/format'
+import { CURRENCY_SYMBOL, formatCurrency, formatPercent } from '@/utils/format'
 
 export function BudgetCard({ budget }: { budget: BudgetSummary }) {
   const [hidden, setHidden] = useState(false)
@@ -28,7 +28,7 @@ export function BudgetCard({ budget }: { budget: BudgetSummary }) {
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-1.5">
             <p className="text-3xl font-semibold tracking-tight">
-              {hidden ? '$•••••' : formatCurrency(remaining)}
+              {hidden ? `${CURRENCY_SYMBOL}•••••` : formatCurrency(remaining)}
             </p>
             <Button
               variant="ghost"

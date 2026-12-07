@@ -1,7 +1,7 @@
 import {
   ArrowRight,
-  CircleDollarSign,
   Info,
+  PhilippinePeso,
   TrendingDown,
   TrendingUp,
 } from 'lucide-react'
@@ -34,7 +34,7 @@ export function MonthlySpendCard({ summary }: { summary: SpendSummary }) {
   return (
     <DashboardCard>
       <CardHeading
-        icon={CircleDollarSign}
+        icon={PhilippinePeso}
         title="Total Monthly Spend"
         action={<CardMenuButton />}
       />

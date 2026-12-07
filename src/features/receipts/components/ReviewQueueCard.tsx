@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils'
 import type { ReviewProgress } from '@/types/analytics'
 import type { Receipt } from '@/types/receipt'
 import { formatCurrency, formatPercent } from '@/utils/format'
-import { MerchantAvatar } from './MerchantAvatar'
+import { MerchantAvatar } from '@/components/MerchantAvatar'
 
 type ReviewQueueCardProps = {
   receipts: Receipt[]

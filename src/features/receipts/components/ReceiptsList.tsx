@@ -1,5 +1,13 @@
-import { ArrowDown, ArrowUp, ChevronsUpDown, Ellipsis } from 'lucide-react'
+import {
+  ArrowDown,
+  ArrowUp,
+  ChevronsUpDown,
+  Ellipsis,
+  PenLine,
+} from 'lucide-react'
 import { Link } from 'react-router'
+import { CategoryLabel } from '@/components/CategoryLabel'
+import { MerchantAvatar } from '@/components/MerchantAvatar'
 import { Button, buttonVariants } from '@/components/ui/button'
 import {
   Table,
@@ -9,12 +17,10 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import { CATEGORY_META } from '@/constants/categories'
 import { cn } from '@/lib/utils'
-import type { Category, Receipt } from '@/types/receipt'
+import type { Receipt } from '@/types/receipt'
 import { formatCurrency, formatDate } from '@/utils/format'
 import type { SortOption } from '../utils/receiptFilters'
-import { MerchantAvatar } from './MerchantAvatar'
 import { ReceiptStatusBadge } from './ReceiptStatusBadge'
 
 type ReceiptsListProps = {
@@ -25,7 +31,11 @@ type ReceiptsListProps = {
 }
 
 /** Table on md+ screens, stacked cards on phones. */
-export function ReceiptsList({ receipts, sort, onSortChange }: ReceiptsListProps) {
+export function ReceiptsList({
+  receipts,
+  sort,
+  onSortChange,
+}: ReceiptsListProps) {
   return (
     <>
       <div className="hidden md:block">
@@ -74,12 +84,15 @@ function ReceiptsTable({ receipts, sort, onSortChange }: ReceiptsListProps) {
               <div className="flex items-center gap-2.5">
                 <MerchantAvatar name={r.merchant} />
                 <div className="min-w-0">
-                  <Link
-                    to={`/receipts/${r.id}`}
-                    className="font-medium underline-offset-4 hover:underline"
-                  >
-                    {r.merchant}
-                  </Link>
+                  <p className="flex items-center gap-2">
+                    <Link
+                      to={`/receipts/${r.id}`}
+                      className="font-medium underline-offset-4 hover:underline"
+                    >
+                      {r.merchant}
+                    </Link>
+                    {r.source === 'manual' && <ManualTag />}
+                  </p>
                   <p className="max-w-56 truncate text-xs text-muted-foreground">
                     {itemsLine(r)}
                   </p>
@@ -173,7 +186,12 @@ function ReceiptCards({
             <MerchantAvatar name={r.merchant} />
             <div className="min-w-0 flex-1">
               <div className="flex items-baseline justify-between gap-2">
-                <p className="truncate text-sm font-medium">{r.merchant}</p>
+                <p className="flex min-w-0 items-center gap-2">
+                  <span className="truncate text-sm font-medium">
+                    {r.merchant}
+                  </span>
+                  {r.source === 'manual' && <ManualTag />}
+                </p>
                 <p className="shrink-0 text-sm font-semibold tabular-nums">
                   {formatCurrency(r.total)}
                 </p>
@@ -197,12 +215,12 @@ function ReceiptCards({
   )
 }
 
-function CategoryLabel({ category }: { category: Category }) {
-  const { label, fillClass } = CATEGORY_META[category]
+/** Marks spending that was typed in, so there's no receipt image to look at. */
+function ManualTag() {
   return (
-    <span className="inline-flex items-center gap-1.5 text-muted-foreground">
-      <span className={cn('size-2 rounded-xs', fillClass)} aria-hidden />
-      {label}
+    <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-white/6 px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+      <PenLine className="size-2.5" aria-hidden />
+      No receipt
     </span>
   )
 }
@@ -236,6 +254,16 @@ function RowAction({ receipt }: { receipt: Receipt }) {
 
 /** "14 items · Milk 1L, Eggs (12), Sourdough bread" */
 function itemsLine(receipt: Receipt) {
+  if (receipt.source === 'manual') {
+    // Typed-in spending has one item, often named the same as the merchant.
+    const [description] = receipt.itemPreview ?? []
+    return (
+      receipt.note ??
+      (description && description !== receipt.merchant
+        ? description
+        : 'Entered by hand')
+    )
+  }
   const count = `${receipt.itemCount} ${receipt.itemCount === 1 ? 'item' : 'items'}`
   return receipt.itemPreview?.length
     ? `${count} · ${receipt.itemPreview.join(', ')}`

@@ -18,7 +18,7 @@ import {
   useReceiptFilters,
 } from '@/features/receipts'
 import { cn } from '@/lib/utils'
-import { receipts } from '@/mocks/data/receipts'
+import { useReceipts } from '@/mocks/receiptStore'
 
 const LIST_TITLES = {
   all: 'All Receipts',
@@ -28,6 +28,7 @@ const LIST_TITLES = {
 
 export function ReceiptsPage() {
   const { filters, setFilters, clearFilters } = useReceiptFilters()
+  const receipts = useReceipts()
 
   // Status counts reflect the other filters, so the tabs show what each would return.
   const matching = applyFilters(receipts, filters)

@@ -1,7 +1,7 @@
-@import "tailwindcss";
-@import "tw-animate-css";
-@import "shadcn/tailwind.css";
-@import "@fontsource-variable/geist";
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+@import '@fontsource-variable/geist';
 
 @custom-variant dark (&:is(.dark *));
 
@@ -132,6 +132,31 @@
   --sidebar-ring: #4c74f5;
 }
 
+/* Scan animations. Each runs only while something is actively happening. */
+@theme {
+  --animate-scan-line: scan-line 1.6s ease-in-out infinite;
+  --animate-indeterminate: indeterminate 1.2s ease-in-out infinite;
+
+  @keyframes scan-line {
+    0%,
+    100% {
+      top: 12%;
+    }
+    50% {
+      top: 85%;
+    }
+  }
+
+  @keyframes indeterminate {
+    0% {
+      transform: translateX(-100%);
+    }
+    100% {
+      transform: translateX(300%);
+    }
+  }
+}
+
 /* Decorative gradients from the dashboard design */
 @utility glow-banner {
   background-image: linear-gradient(
@@ -146,9 +171,25 @@
 
 @utility glow-budget {
   background-image:
-    radial-gradient(55% 65% at 88% 0%, rgb(139 151 255 / 0.42), transparent 70%),
-    radial-gradient(30% 40% at 100% 18%, rgb(255 255 255 / 0.16), transparent 70%),
+    radial-gradient(
+      55% 65% at 88% 0%,
+      rgb(139 151 255 / 0.42),
+      transparent 70%
+    ),
+    radial-gradient(
+      30% 40% at 100% 18%,
+      rgb(255 255 255 / 0.16),
+      transparent 70%
+    ),
     radial-gradient(45% 55% at 62% 0%, rgb(59 130 246 / 0.22), transparent 70%);
+}
+
+@utility glow-dropzone {
+  background-image: radial-gradient(
+    60% 70% at 50% 0%,
+    rgb(91 128 247 / 0.14),
+    transparent 70%
+  );
 }
 
 @layer base {
