@@ -1,4 +1,5 @@
 import { ShoppingBasket, TrendingDown, TrendingUp } from 'lucide-react'
+import { CardEmptyState } from '@/components/CardEmptyState'
 import {
   CardFilterButton,
   CardHeading,
@@ -21,11 +22,23 @@ export function TopItemsCard({ items }: { items: TopItem[] }) {
         action={<CardFilterButton>This Month</CardFilterButton>}
       />
       <CardContent>
-        <ol className="flex flex-col gap-4">
-          {items.map((item) => (
-            <TopItemRow key={item.name} item={item} share={item.total / max} />
-          ))}
-        </ol>
+        {items.length === 0 ? (
+          <CardEmptyState
+            icon={ShoppingBasket}
+            title="Nothing itemized this month"
+            description="Items from your receipts show up here, biggest spend first."
+          />
+        ) : (
+          <ol className="flex flex-col gap-4">
+            {items.map((item) => (
+              <TopItemRow
+                key={item.name}
+                item={item}
+                share={item.total / max}
+              />
+            ))}
+          </ol>
+        )}
       </CardContent>
     </DashboardCard>
   )

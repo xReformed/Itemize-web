@@ -1,8 +1,11 @@
 import { Bell, Search, Settings } from 'lucide-react'
+import { Link } from 'react-router'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { currentUser } from '@/mocks/data/user'
+import { useProfile } from '@/hooks/useAccount'
+import { useCurrentUser } from '@/hooks/useAuth'
+import { cn } from '@/lib/utils'
 
 type PageHeaderProps = {
   title: string
@@ -10,11 +13,10 @@ type PageHeaderProps = {
 }
 
 export function PageHeader({ title, description }: PageHeaderProps) {
-  const initials = currentUser.name
-    .split(' ')
-    .map((part) => part[0])
-    .join('')
-    .slice(0, 2)
+  const { data: user } = useCurrentUser()
+  const { data: profile } = useProfile()
+  // The display name from Settings; the email until one is set (or if the profile can't load).
+  const name = profile?.displayName ?? user?.email ?? ''
 
   return (
     <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
@@ -42,14 +44,16 @@ export function PageHeader({ title, description }: PageHeaderProps) {
           </kbd>
         </div>
 
-        <Button
-          variant="ghost"
-          size="icon-lg"
+        <Link
+          to="/settings"
           aria-label="Settings"
-          className="rounded-full text-muted-foreground"
+          className={cn(
+            buttonVariants({ variant: 'ghost', size: 'icon-lg' }),
+            'rounded-full text-muted-foreground',
+          )}
         >
           <Settings />
-        </Button>
+        </Link>
         <Button
           variant="ghost"
           size="icon-lg"
@@ -63,16 +67,20 @@ export function PageHeader({ title, description }: PageHeaderProps) {
           />
         </Button>
 
-        <div className="ml-1.5 flex items-center gap-2.5">
+        <Link
+          to="/settings"
+          aria-label={`${name}, account settings`}
+          className="ml-1.5 flex items-center gap-2.5 rounded-full py-0.5 pr-2 pl-0.5 transition-colors hover:bg-accent"
+        >
           <Avatar size="lg">
             <AvatarFallback className="bg-brand/20 font-medium text-brand">
-              {initials}
+              {name.charAt(0).toUpperCase()}
             </AvatarFallback>
           </Avatar>
-          <span className="hidden text-sm font-medium sm:inline">
-            {currentUser.name}
+          <span className="hidden max-w-48 truncate text-sm font-medium sm:inline">
+            {name}
           </span>
-        </div>
+        </Link>
       </div>
     </header>
   )

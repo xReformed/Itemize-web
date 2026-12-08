@@ -1,5 +1,6 @@
 import { format } from 'date-fns'
 import type { Receipt } from '@/types/receipt'
+import { addReceipt } from './receiptStore'
 
 export type ScanEvent =
   | { type: 'progress'; progress: number }
@@ -65,18 +66,18 @@ export function mockScanReceipt(onEvent: (event: ScanEvent) => void) {
     window.clearInterval(uploadTimer)
     onEvent({ type: 'processing' })
     processingTimer = window.setTimeout(() => {
-      onEvent(
-        'error' in outcome
-          ? { type: 'failed', error: outcome.error }
-          : {
-              type: 'done',
-              receipt: {
-                ...outcome.receipt,
-                id: `scan-${crypto.randomUUID()}`,
-                date: format(new Date(), 'yyyy-MM-dd'),
-              },
-            },
-      )
+      if ('error' in outcome) {
+        onEvent({ type: 'failed', error: outcome.error })
+        return
+      }
+      const receipt: Receipt = {
+        ...outcome.receipt,
+        id: `scan-${crypto.randomUUID()}`,
+        date: format(new Date(), 'yyyy-MM-dd'),
+      }
+      // The backend saves what it read, so the receipt shows up everywhere.
+      addReceipt(receipt)
+      onEvent({ type: 'done', receipt })
     }, 2400)
   }, 120)
 

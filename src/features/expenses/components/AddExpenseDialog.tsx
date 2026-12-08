@@ -13,16 +13,18 @@ import {
   type ReactElement,
   type ReactNode,
   type RefObject,
-  useId,
   useRef,
   useState,
 } from 'react'
-import { useForm, useWatch, type UseFormReturn } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
+import { AmountInput } from '@/components/form/AmountInput'
+import { CategoryPicker } from '@/components/form/CategoryPicker'
+import { FormDialogContent } from '@/components/form/FormDialogContent'
+import { FormField } from '@/components/form/FormField'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
-  DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
@@ -30,9 +32,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import { CATEGORY_META, CATEGORY_ORDER } from '@/constants/categories'
 import { cn } from '@/lib/utils'
 import {
   addManualExpense,
@@ -41,14 +41,12 @@ import {
   useReceipts,
 } from '@/mocks/receiptStore'
 import type { ManualExpenseInput } from '@/types/expense'
-import { CURRENCY_SYMBOL, formatCurrency, formatDate } from '@/utils/format'
+import { formatCurrency, formatDate } from '@/utils/format'
+import { centsToInput, todayIso, yesterdayIso } from '@/utils/formSchemas'
 import {
-  centsToInput,
   COMMUTE_PICKS,
   type ManualExpenseForm,
   manualExpenseSchema,
-  todayIso,
-  yesterdayIso,
 } from '../utils/manualExpense'
 
 const PICK_ICONS: Record<string, LucideIcon> = {
@@ -73,23 +71,15 @@ export function AddExpenseDialog({ trigger, children }: AddExpenseDialogProps) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger render={trigger}>{children}</DialogTrigger>
-      <DialogContent
+      <FormDialogContent
         // Typing the amount is the first thing everyone does; on touch, wait so the keyboard doesn't cover the quick picks.
         initialFocus={(type) => (type === 'touch' ? true : amountRef.current)}
-        className={cn(
-          'flex max-h-[92svh] flex-col gap-0 overflow-hidden p-0',
-          // Phones: a sheet pinned to the bottom edge.
-          'top-auto bottom-0 left-0 max-w-full translate-x-0 translate-y-0 rounded-t-2xl rounded-b-none',
-          'max-sm:data-open:slide-in-from-bottom-8',
-          // Larger screens: a centered dialog.
-          'sm:top-1/2 sm:bottom-auto sm:left-1/2 sm:max-w-md sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl',
-        )}
       >
         {/* Remount on each open so the form starts fresh */}
         {open && (
           <ExpenseForm amountRef={amountRef} onDone={() => setOpen(false)} />
         )}
-      </DialogContent>
+      </FormDialogContent>
     </Dialog>
   )
 }
@@ -207,36 +197,20 @@ function ExpenseForm({ amountRef, onDone }: ExpenseFormProps) {
           </div>
         </fieldset>
 
-        <Field label="Amount" error={errors.amount?.message} name="amount">
+        <FormField label="Amount" error={errors.amount?.message}>
           {(fieldProps) => (
-            <div className="relative">
-              <span
-                className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-xl font-semibold text-muted-foreground"
-                aria-hidden
-              >
-                {CURRENCY_SYMBOL}
-              </span>
-              <Input
-                {...fieldProps}
-                {...amountField}
-                ref={(element) => {
-                  amountField.ref(element)
-                  amountRef.current = element
-                }}
-                inputMode="decimal"
-                autoComplete="off"
-                placeholder="0.00"
-                className="h-12 rounded-xl pl-9 text-2xl font-semibold tabular-nums md:text-2xl"
-              />
-            </div>
+            <AmountInput
+              {...fieldProps}
+              {...amountField}
+              ref={(element) => {
+                amountField.ref(element)
+                amountRef.current = element
+              }}
+            />
           )}
-        </Field>
+        </FormField>
 
-        <Field
-          label="What was it for?"
-          error={errors.description?.message}
-          name="description"
-        >
+        <FormField label="What was it for?" error={errors.description?.message}>
           {(fieldProps) => (
             <Input
               {...fieldProps}
@@ -246,12 +220,15 @@ function ExpenseForm({ amountRef, onDone }: ExpenseFormProps) {
               className="h-10"
             />
           )}
-        </Field>
+        </FormField>
 
-        <CategoryPicker form={form} error={errors.category?.message} />
+        <CategoryPicker
+          registration={register('category')}
+          error={errors.category?.message}
+        />
 
         <div className="grid gap-5 sm:grid-cols-2 sm:gap-3">
-          <Field label="Date" error={errors.date?.message} name="date">
+          <FormField label="Date" error={errors.date?.message}>
             {(fieldProps) => (
               <div className="flex flex-col gap-1.5">
                 <Input
@@ -286,14 +263,9 @@ function ExpenseForm({ amountRef, onDone }: ExpenseFormProps) {
                 </div>
               </div>
             )}
-          </Field>
+          </FormField>
 
-          <Field
-            label="Paid to"
-            optional
-            error={errors.paidTo?.message}
-            name="paidTo"
-          >
+          <FormField label="Paid to" optional error={errors.paidTo?.message}>
             {(fieldProps) => (
               <Input
                 {...fieldProps}
@@ -303,10 +275,10 @@ function ExpenseForm({ amountRef, onDone }: ExpenseFormProps) {
                 className="h-10"
               />
             )}
-          </Field>
+          </FormField>
         </div>
 
-        <Field label="Note" optional error={errors.note?.message} name="note">
+        <FormField label="Note" optional error={errors.note?.message}>
           {(fieldProps) => (
             <Textarea
               {...fieldProps}
@@ -316,7 +288,7 @@ function ExpenseForm({ amountRef, onDone }: ExpenseFormProps) {
               className="min-h-0 resize-none"
             />
           )}
-        </Field>
+        </FormField>
       </div>
 
       {/* Phones: the two save buttons side by side; the sheet's X already cancels. */}
@@ -358,84 +330,4 @@ function dayLabel(date: string) {
   if (date === todayIso()) return 'Today'
   if (date === yesterdayIso()) return 'Yesterday'
   return formatDate(date, 'MMM d')
-}
-
-type FieldProps = {
-  label: string
-  optional?: boolean
-  error?: string
-  name: keyof ManualExpenseForm
-  /** Receives the id and aria props that tie the input to its label and error. */
-  children: (fieldProps: {
-    id: string
-    'aria-invalid': boolean
-    'aria-describedby'?: string
-  }) => ReactNode
-}
-
-function Field({ label, optional, error, name, children }: FieldProps) {
-  const id = `${useId()}-${name}`
-  const errorId = `${id}-error`
-
-  return (
-    <div className="flex flex-col gap-2">
-      <Label htmlFor={id} className="text-xs">
-        {label}
-        {optional && (
-          <span className="font-normal text-muted-foreground">Optional</span>
-        )}
-      </Label>
-      {children({
-        id,
-        'aria-invalid': Boolean(error),
-        'aria-describedby': error ? errorId : undefined,
-      })}
-      {error && (
-        <p id={errorId} className="text-xs text-danger">
-          {error}
-        </p>
-      )}
-    </div>
-  )
-}
-
-function CategoryPicker({
-  form,
-  error,
-}: {
-  form: UseFormReturn<ManualExpenseForm, unknown, ManualExpenseInput>
-  error?: string
-}) {
-  const errorId = useId()
-
-  return (
-    <fieldset aria-describedby={error ? errorId : undefined}>
-      <legend className="mb-2 text-xs font-medium">Category</legend>
-      <div className="grid grid-cols-3 gap-1 rounded-xl bg-secondary/60 p-1 ring-1 ring-border">
-        {CATEGORY_ORDER.map((c) => (
-          <label
-            key={c}
-            className="relative flex h-9 cursor-pointer items-center justify-center gap-2 rounded-lg text-sm font-medium text-muted-foreground transition-colors hover:text-foreground has-checked:bg-card has-checked:text-foreground has-checked:ring-1 has-checked:ring-border has-focus-visible:ring-2 has-focus-visible:ring-ring/60"
-          >
-            <input
-              type="radio"
-              value={c}
-              {...form.register('category')}
-              className="sr-only"
-            />
-            <span
-              className={cn('size-2 rounded-xs', CATEGORY_META[c].fillClass)}
-              aria-hidden
-            />
-            {CATEGORY_META[c].label}
-          </label>
-        ))}
-      </div>
-      {error && (
-        <p id={errorId} className="mt-2 text-xs text-danger">
-          {error}
-        </p>
-      )}
-    </fieldset>
-  )
 }

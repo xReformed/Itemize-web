@@ -1,6 +1,8 @@
-import { FileText, Plus } from 'lucide-react'
+import { Camera, FileText, Plus, ReceiptText } from 'lucide-react'
 import { Link } from 'react-router'
+import { CardEmptyState } from '@/components/CardEmptyState'
 import { CardHeading, DashboardCard } from '@/components/DashboardCard'
+import { buttonVariants } from '@/components/ui/button'
 import { CardContent } from '@/components/ui/card'
 import type { Receipt } from '@/types/receipt'
 import { ReceiptsList } from './ReceiptsList'
@@ -31,7 +33,21 @@ export function RecentReceiptsCard({ receipts }: { receipts: Receipt[] }) {
         }
       />
       <CardContent className="px-2">
-        <ReceiptsList receipts={receipts} />
+        {receipts.length === 0 ? (
+          <CardEmptyState
+            icon={ReceiptText}
+            title="No receipts yet"
+            description="Scan your first receipt and it’ll show up here, itemized."
+            action={
+              <Link to="/scan" className={buttonVariants({ size: 'sm' })}>
+                <Camera />
+                Scan a receipt
+              </Link>
+            }
+          />
+        ) : (
+          <ReceiptsList receipts={receipts} />
+        )}
       </CardContent>
     </DashboardCard>
   )

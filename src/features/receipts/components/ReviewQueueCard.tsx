@@ -45,7 +45,9 @@ export function ReviewQueueCard({
             <div>
               <p className="text-sm font-medium">All caught up</p>
               <p className="text-xs text-muted-foreground">
-                Every scan has been checked.
+                {progress.total === 0
+                  ? 'Scans the AI isn’t sure about will show up here.'
+                  : 'Every scan has been checked.'}
               </p>
             </div>
           </div>
@@ -62,7 +64,7 @@ export function ReviewQueueCard({
 }
 
 function ReviewMeter({ progress }: { progress: ReviewProgress }) {
-  const ratio = progress.total === 0 ? 1 : progress.reviewed / progress.total
+  const ratio = progress.total === 0 ? 0 : progress.reviewed / progress.total
 
   return (
     <div>
@@ -79,22 +81,28 @@ function ReviewMeter({ progress }: { progress: ReviewProgress }) {
           style={{ width: `${ratio * 100}%` }}
         />
       </div>
-      <div className="mt-2 flex items-center justify-between gap-3 text-xs">
-        <p className="text-muted-foreground">
-          Reviewed{' '}
-          <span className="font-semibold text-foreground">
-            {formatPercent(ratio)}
-          </span>{' '}
-          of scans
+      {progress.total === 0 ? (
+        <p className="mt-2 text-xs text-muted-foreground">
+          No scans this month yet
         </p>
-        <p>
-          <span className="font-semibold">{progress.reviewed}</span>
-          <span className="text-muted-foreground">
-            {' '}
-            of {progress.total} done
-          </span>
-        </p>
-      </div>
+      ) : (
+        <div className="mt-2 flex items-center justify-between gap-3 text-xs">
+          <p className="text-muted-foreground">
+            Reviewed{' '}
+            <span className="font-semibold text-foreground">
+              {formatPercent(ratio)}
+            </span>{' '}
+            of scans
+          </p>
+          <p>
+            <span className="font-semibold">{progress.reviewed}</span>
+            <span className="text-muted-foreground">
+              {' '}
+              of {progress.total} done
+            </span>
+          </p>
+        </div>
+      )}
     </div>
   )
 }

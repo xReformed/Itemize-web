@@ -11,6 +11,7 @@ import {
   Wallet,
 } from 'lucide-react'
 import { NavLink } from 'react-router'
+import { useLogout } from '@/hooks/useAuth'
 import { cn } from '@/lib/utils'
 import { Logo } from './Logo'
 
@@ -36,6 +37,8 @@ const supportNav: NavItem[] = [
 ]
 
 export function Sidebar() {
+  const logout = useLogout()
+
   return (
     <aside className="sticky top-0 hidden h-svh w-60 shrink-0 flex-col border-r border-sidebar-border bg-sidebar px-4 py-6 lg:flex">
       <Logo className="px-2" />
@@ -50,10 +53,12 @@ export function Sidebar() {
 
       <button
         type="button"
-        className="mt-6 flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-danger transition-colors hover:bg-danger/10"
+        disabled={logout.isPending}
+        onClick={() => logout.mutate()}
+        className="mt-6 flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-danger transition-colors hover:bg-danger/10 disabled:opacity-60"
       >
         <LogOut className="size-4" aria-hidden />
-        Sign Out
+        {logout.isPending ? 'Signing out…' : 'Sign Out'}
       </button>
     </aside>
   )

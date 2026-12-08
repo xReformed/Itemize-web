@@ -91,7 +91,9 @@ function SpendingChart({ data }: { data: MonthlySpending[] }) {
   const [activeIndex, setActiveIndex] = useState(data.length - 1)
 
   const totals = data.map(monthTotal)
-  const scaleMax = niceScaleMax(Math.max(...totals))
+  // A new account's year is all zeros (or has no months at all).
+  const isEmpty = totals.every((total) => total === 0)
+  const scaleMax = niceScaleMax(Math.max(0, ...totals))
   const ticks = [scaleMax, scaleMax / 2, 0]
   const toPct = (value: Cents) => `${(value / scaleMax) * 100}%`
   const columns: CSSProperties = {
@@ -136,22 +138,33 @@ function SpendingChart({ data }: { data: MonthlySpending[] }) {
             />
           ))}
 
-          {data.map((month, i) => (
-            <MonthColumn
-              key={month.month}
-              month={month}
-              total={totals[i]}
-              height={toPct(totals[i])}
-              isActive={i === activeIndex}
-              onActivate={() => setActiveIndex(i)}
-            />
-          ))}
+          {/* Zero-height bars would still draw slivers, so an empty year draws none. */}
+          {!isEmpty &&
+            data.map((month, i) => (
+              <MonthColumn
+                key={month.month}
+                month={month}
+                total={totals[i]}
+                height={toPct(totals[i])}
+                isActive={i === activeIndex}
+                onActivate={() => setActiveIndex(i)}
+              />
+            ))}
 
-          <ChartTooltip
-            month={data[activeIndex]}
-            total={totals[activeIndex]}
-            style={tooltipPosition}
-          />
+          {isEmpty ? (
+            <p className="pointer-events-none absolute inset-0 grid place-items-center text-xs text-muted-foreground">
+              {/* The card's background behind the text hides the grid line it sits on. */}
+              <span className="bg-card px-3">
+                No spending recorded this year yet
+              </span>
+            </p>
+          ) : (
+            <ChartTooltip
+              month={data[activeIndex]}
+              total={totals[activeIndex]}
+              style={tooltipPosition}
+            />
+          )}
         </div>
       </div>
 

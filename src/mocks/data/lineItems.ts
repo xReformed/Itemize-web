@@ -3,7 +3,8 @@ import type { Receipt } from '@/types/receipt'
 
 /**
  * Typical shelf prices in cents. They only decide how each receipt's total is
- * split across its items, so item amounts always add up to the receipt total.
+ * split across its items, so item amounts add up to the receipt total, except
+ * on receipts flagged total_mismatch (see MISREAD below).
  */
 // prettier-ignore
 const TYPICAL_PRICE: Record<string, number> = {
@@ -67,17 +68,23 @@ function itemNames(receipt: Receipt) {
   return names
 }
 
+/** On total_mismatch receipts the items come up this short, like a misread line. */
+const MISREAD = 250
+
 function splitReceipt(receipt: Receipt): LineItem[] {
   const names = itemNames(receipt)
   const weights = names.map((name) => TYPICAL_PRICE[name] ?? 400)
   const weightSum = weights.reduce((sum, w) => sum + w, 0)
-  let remaining = receipt.total
+  const itemsTotal = receipt.issues?.includes('total_mismatch')
+    ? receipt.total - MISREAD
+    : receipt.total
+  let remaining = itemsTotal
 
   return names.map((name, i) => {
     const isLast = i === names.length - 1
     const amount = isLast
       ? remaining
-      : Math.round((receipt.total * weights[i]) / weightSum)
+      : Math.round((itemsTotal * weights[i]) / weightSum)
     remaining -= amount
     return {
       id: `${receipt.id}-${i + 1}`,

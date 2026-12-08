@@ -1,5 +1,5 @@
 import type { Cents } from './money'
-import type { Category } from './receipt'
+import type { Category, Receipt } from './receipt'
 
 export interface MonthlySpending {
   /** yyyy-MM */
@@ -7,17 +7,27 @@ export interface MonthlySpending {
   byCategory: Record<Category, Cents>
 }
 
+export interface MerchantTotal {
+  merchant: string
+  total: Cents
+}
+
 export interface SpendSummary {
   monthTotal: Cents
+  /** 0 when nothing was spent last month, so there's nothing to compare with. */
   previousMonthTotal: Cents
   receiptCount: number
-  highest: { merchant: string; total: Cents }
-  lowest: { merchant: string; total: Cents }
+  /** The month's largest receipt; absent when the month has none. */
+  highest?: MerchantTotal
+  /** The month's smallest receipt; absent when the month has none. */
+  lowest?: MerchantTotal
   needsReviewCount: number
 }
 
 export interface BudgetSummary {
-  budget: Cents
+  /** The monthly budget; absent until the user sets one. */
+  budget?: Cents
+  /** This month's spending. */
   spent: Cents
   itemsItemized: number
 }
@@ -25,6 +35,12 @@ export interface BudgetSummary {
 export interface ReviewProgress {
   reviewed: number
   total: number
+}
+
+/** Receipts waiting for a human check, and how far this month's scans are through review. */
+export interface ReviewQueue {
+  receipts: Receipt[]
+  progress: ReviewProgress
 }
 
 /** Spending on one line item (e.g. "Coffee") summed across receipts. */
